@@ -1,0 +1,27 @@
+import { createClient } from '@supabase/supabase-js'
+import { createClientComponentClient, createServerComponentClient } from '@supabase/auth-helpers-nextjs'
+import { cookies } from 'next/headers'
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!
+
+// Client-side Supabase client
+export const createBrowserClient = () =>
+  createClientComponentClient({
+    supabaseUrl,
+    supabaseKey: supabaseAnonKey,
+  })
+
+// Server-side Supabase client (with cookies for auth)
+export const createServerClient = () =>
+  createServerComponentClient({
+    cookies,
+    options: { supabaseUrl, supabaseKey: supabaseAnonKey },
+  })
+
+// Service role client for API routes (bypasses RLS)
+export const createServiceClient = () =>
+  createClient(supabaseUrl, supabaseServiceKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  })
